@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Szpont AI</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  background-color: black;
+  color: lime;
+  text-align: center;
+  position: relative;
+}
+#ip {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: lime;
+  font-size: 50px;
+  font-weight: bold;
+  z-index: 9999;
+  display: none;
+  text-shadow: 0 0 15px black;
+}
+#screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+#loaderContainer {
+  width: 400px;
+  height: 30px;
+  border: 2px solid #fff;
+  margin-top: 20px;
+  display: none;
+  position: relative;
+  background: #222;
+}
+#progress {
+  height: 100%;
+  width: 0;
+  background-color: lime;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  font-family: monospace;
+}
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+
+<div id="ip">Twoje IP: ...</div>
+
+<div id="screen">
+  <h1>Upewnij się, że przeglądarka zezwala na wyskakujące okna!</h1>
+  <p>Kliknij poniżej, aby kontynuować:</p>
+  <button id="startBtn">Kontynuuj</button>
+</div>
+
+<div id="loaderContainer">
+  <div id="progress">0%</div>
+</div>
+
+<script>
+let userIP = "Nieznane IP";
+
+// pobieranie IP
+fetch("https://api.ipify.org?format=json")
+  .then(res => res.json())
+  .then(data => { userIP = data.ip; })
+  .catch(() => { userIP = "Nie udało się pobrać IP"; });
+
+const screen = document.getElementById('screen');
+const loaderContainer = document.getElementById('loaderContainer');
+const progress = document.getElementById('progress');
+const ipDiv = document.getElementById("ip");
+
+// losowe kolorowe punkty
+function createDots(count) {
+  const colors = ["lime","red","yellow","cyan","magenta","orange"];
+  for(let i=0;i<count;i++){
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    dot.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+    dot.style.left = Math.random() * window.innerWidth + "px";
+    dot.style.top = Math.random() * window.innerHeight + "px";
+    document.body.appendChild(dot);
+    animateDot(dot);
+  }
+}
+
+function animateDot(dot) {
+  const x = Math.random() * window.innerWidth;
+  const y = Math.random() * window.innerHeight;
+  dot.style.transition = "all 2s linear";
+  dot.style.left = x + "px";
+  dot.style.top = y + "px";
+  setTimeout(() => animateDot(dot), 2000);
+}
+
+// start po kliknięciu
+document.getElementById("startBtn").onclick = function() {
+  // otwórz konkretny film na YouTube i Twój skrócony link jednocześnie
+  window.open("https://www.youtube.com/watch?v=lVh5o9N-iaA", "_blank");
+  window.open("https://tiny.pl/c41kr", "_blank");
+
+  createDots(30); // więcej kolorowych punktów
+  screen.style.display = 'none';
+  loaderContainer.style.display = 'block';
+  
+  startLoading();
+};
+
+function startLoading() {
+  let width = 0;
+  let totalTime = 30000; // 30 sekund
+  let intervalTime = totalTime / 100;
+
+  let interval = setInterval(() => {
+    width++;
+    progress.style.width = width + '%';
+    progress.textContent = width + '%';
+    
+    if(width >= 100) {
+      clearInterval(interval);
+      setTimeout(() => showIP(), 500);
+    }
+  }, intervalTime);
+}
+
+function showIP() {
+  ipDiv.textContent = "Twoje IP: " + userIP;
+  ipDiv.style.display = "block";
+}
+</script>
+
+</body>
+</html>
